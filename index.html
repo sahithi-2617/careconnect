@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="CareConnect patient appointment portal demo">
+<title>CareConnect | Patient Appointment Portal</title>
+<style>
+:root{--navy:#16324f;--blue:#2563eb;--pale:#eff6ff;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--green:#15803d;--red:#b91c1c;--bg:#f7f9fc}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+header{background:white;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}.nav{max-width:1120px;margin:auto;padding:16px 22px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{font-size:21px;font-weight:800;color:var(--navy);letter-spacing:-.5px}.brand span{color:var(--blue)}nav{display:flex;gap:8px;flex-wrap:wrap}nav button{border:0;background:transparent;padding:9px 12px;border-radius:9px;color:#475569;font-weight:650;cursor:pointer}nav button.active,nav button:hover{background:var(--pale);color:var(--blue)}
+main{max-width:1120px;margin:28px auto;padding:0 22px}.hero{background:linear-gradient(120deg,#16324f,#2563eb);color:white;border-radius:22px;padding:34px;display:grid;grid-template-columns:1.5fr 1fr;gap:24px;align-items:center}.eyebrow{text-transform:uppercase;letter-spacing:1.7px;font-size:11px;font-weight:800;opacity:.8}.hero h1{font-size:clamp(28px,4vw,42px);line-height:1.12;margin:10px 0}.hero p{max-width:590px;color:#e2eaff;margin:0 0 18px}.hero-art{font-size:84px;text-align:center;filter:drop-shadow(0 12px 18px #102d5b66)}.primary,.secondary,.danger{border:0;border-radius:10px;padding:11px 16px;font-weight:750;cursor:pointer}.primary{background:var(--blue);color:white}.hero .primary{background:white;color:var(--navy)}.secondary{background:var(--pale);color:var(--blue)}.danger{background:#fef2f2;color:var(--red)}button:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}.stat,.panel,.doctor{background:white;border:1px solid var(--line);border-radius:16px;padding:18px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:25px;color:var(--navy);margin-top:4px}
+.section{display:none}.section.show{display:block}.section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:24px 0 14px}.section-head h2{margin:0;color:var(--navy)}.section-head p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.doctor{display:flex;gap:13px;align-items:flex-start}.avatar{width:48px;height:48px;flex:0 0 48px;border-radius:14px;background:#dbeafe;display:grid;place-items:center;font-size:25px}.doctor h3{margin:0;font-size:16px}.doctor p{margin:3px 0;color:var(--muted);font-size:13px}.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#f1f5f9;color:#475569;font-size:11px;font-weight:700;margin-top:5px}
+form{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:13px;font-weight:700;color:#334155}input,select,textarea{width:100%;padding:11px 12px;border:1px solid #cbd5e1;border-radius:9px;background:white;font:inherit;color:var(--ink)}input:focus,select:focus,textarea:focus{outline:3px solid #bfdbfe;border-color:var(--blue)}.slots{display:flex;gap:8px;flex-wrap:wrap}.slot{border:1px solid #cbd5e1;background:white;padding:8px 12px;border-radius:9px;cursor:pointer}.slot.selected{background:var(--blue);border-color:var(--blue);color:white}.slot.taken{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.notice{padding:12px 14px;border-radius:10px;background:#eff6ff;color:#1e40af;font-size:13px;margin:12px 0}.success{background:#f0fdf4;color:#166534}.appointment{display:flex;justify-content:space-between;gap:14px;align-items:center;border:1px solid var(--line);border-radius:13px;padding:14px;margin:10px 0;background:white}.appointment h3{font-size:15px;margin:0}.appointment p{font-size:13px;color:var(--muted);margin:3px 0}.actions{display:flex;gap:7px;flex-wrap:wrap}.empty{text-align:center;padding:30px;color:var(--muted);background:white;border:1px dashed #cbd5e1;border-radius:14px}.hidden{display:none!important}footer{text-align:center;padding:28px 15px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.hero{grid-template-columns:1fr;padding:25px}.hero-art{display:none}.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.nav{align-items:flex-start;flex-direction:column}form{grid-template-columns:1fr}.field.full{grid-column:auto}.appointment{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="brand">✚ Care<span>Connect</span></div><nav>
+<button class="active" data-tab="home">Home</button><button data-tab="doctors">Doctors</button><button data-tab="book">Book appointment</button><button data-tab="appointments">My appointments</button>
+</nav></div></header>
+<main>
+<section id="home" class="section show">
+<div class="hero"><div><div class="eyebrow">Your health, made simpler</div><h1>Book your care.<br>On your schedule.</h1><p>Find a doctor, choose an available time, and manage your routine appointments in one simple place.</p><button class="primary" onclick="showTab('book')">Book an appointment →</button></div><div class="hero-art">🩺</div></div>
+<div class="stats"><div class="stat"><small>Sample doctors</small><strong>3</strong></div><div class="stat"><small>Booking slots</small><strong>6 daily</strong></div><div class="stat"><small>Easy management</small><strong>24/7</strong></div></div>
+<div class="section-head"><div><h2>How it works</h2><p>Three simple steps to arrange a visit.</p></div></div>
+<div class="grid"><div class="panel"><div class="avatar">🔎</div><h3>1. Choose a doctor</h3><p>Review sample doctors and their specialities.</p></div><div class="panel"><div class="avatar">📅</div><h3>2. Pick a time</h3><p>Select an available date and appointment slot.</p></div><div class="panel"><div class="avatar">✓</div><h3>3. Manage your visit</h3><p>See, reschedule, or cancel your booking.</p></div></div>
+<div class="notice">Demo project: use fictional details only. This prototype does not connect to a hospital or store data on a secure server.</div>
+</section>
+<section id="doctors" class="section"><div class="section-head"><div><h2>Our doctors</h2><p>Choose a specialist for your routine appointment.</p></div></div><div id="doctorList" class="grid"></div></section>
+<section id="book" class="section"><div class="section-head"><div><h2>Book an appointment</h2><p>Fill in the details and choose an available time slot.</p></div></div>
+<div class="panel"><form id="bookingForm">
+<div class="field"><label for="patient">Patient name *</label><input id="patient" required maxlength="60" placeholder="Enter patient name"></div>
+<div class="field"><label for="phone">Phone number *</label><input id="phone" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10-digit mobile number"></div>
+<div class="field"><label for="doctor">Doctor *</label><select id="doctor" required></select></div>
+<div class="field"><label for="date">Appointment date *</label><input id="date" type="date" required></div>
+<div class="field full"><label>Available time slots *</label><div id="slots" class="slots"><span class="tag">Select a doctor and date first</span></div><input id="chosenSlot" type="hidden" required></div>
+<div class="field full"><label for="reason">Reason for visit (optional)</label><textarea id="reason" rows="2" maxlength="250" placeholder="Briefly describe the reason"></textarea></div>
+<div class="field full"><button class="primary" type="submit">Confirm appointment</button><div id="formMessage" aria-live="polite"></div></div>
+</form></div></section>
+<section id="appointments" class="section"><div class="section-head"><div><h2>My appointments</h2><p>Your bookings saved in this browser.</p></div><button class="secondary" onclick="renderAppointments()">Refresh</button></div><div id="appointmentList"></div></section>
+</main>
+<footer>CareConnect Patient Appointment Portal · Student demonstration project · Not for real medical bookings</footer>
+<script>
+const doctors=[
+{id:"d1",name:"Dr. Asha Rao",specialty:"General Physician",exp:"8 years experience",emoji:"👩‍⚕️"},
+{id:"d2",name:"Dr. Rahul Mehta",specialty:"Cardiologist",exp:"12 years experience",emoji:"👨‍⚕️"},
+{id:"d3",name:"Dr. Neha Sharma",specialty:"Dermatologist",exp:"6 years experience",emoji:"👩‍⚕️"}
+];
+const times=["09:00 AM","10:00 AM","11:00 AM","12:00 PM","02:00 PM","03:00 PM"];
+let selectedSlot="";
+const $=id=>document.getElementById(id);
+function getBookings(){try{return JSON.parse(localStorage.getItem("careconnectBookings")||"[]")}catch(e){return []}}
+function saveBookings(items){localStorage.setItem("careconnectBookings",JSON.stringify(items))}
+function showTab(tab){document.querySelectorAll(".section").forEach(s=>s.classList.toggle("show",s.id===tab));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(tab==="appointments")renderAppointments();window.scrollTo({top:0,behavior:"smooth"})}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+function doctorName(id){return doctors.find(d=>d.id===id)?.name||"Doctor"}
+function initDoctors(){
+$("doctorList").innerHTML=doctors.map(d=>`<article class="doctor"><div class="avatar">${d.emoji}</div><div><h3>${d.name}</h3><p>${d.specialty}</p><p>${d.exp}</p><span class="tag">Routine consultations</span></div></article>`).join("");
+$("doctor").innerHTML='<option value="">Select a doctor</option>'+doctors.map(d=>`<option value="${d.id}">${d.name} — ${d.specialty}</option>`).join("");
+}
+function drawSlots(){
+selectedSlot="";$("chosenSlot").value="";
+const doc=$("doctor").value,date=$("date").value;
+if(!doc||!date){$("slots").innerHTML='<span class="tag">Select a doctor and date first</span>';return}
+if(date<new Date().toISOString().slice(0,10)){$("slots").innerHTML='<span class="tag">Please choose today or a future date.</span>';return}
+const booked=getBookings().filter(b=>b.doctor===doc&&b.date===date&&b.status==="Booked").map(b=>b.time);
+$("slots").innerHTML=times.map(t=>`<button type="button" class="slot ${booked.includes(t)?"taken":""}" ${booked.includes(t)?"disabled":""} data-time="${t}">${t}</button>`).join("");
+$("slots").querySelectorAll(".slot:not(:disabled)").forEach(btn=>btn.addEventListener("click",()=>{selectedSlot=btn.dataset.time;$("chosenSlot").value=selectedSlot;$("slots").querySelectorAll(".slot").forEach(x=>x.classList.toggle("selected",x===btn))}));
+}
+$("doctor").addEventListener("change",drawSlots);$("date").addEventListener("change",drawSlots);
+$("date").min=new Date().toISOString().slice(0,10);
+$("bookingForm").addEventListener("submit",e=>{
+e.preventDefault();const patient=$("patient").value.trim(),phone=$("phone").value.trim(),doctor=$("doctor").value,date=$("date").value,reason=$("reason").value.trim();
+if(!selectedSlot){$("formMessage").innerHTML='<div class="notice">Please select an available time slot.</div>';return}
+const list=getBookings();if(list.some(b=>b.doctor===doctor&&b.date===date&&b.time===selectedSlot&&b.status==="Booked")){drawSlots();$("formMessage").innerHTML='<div class="notice">That slot was just booked. Please choose another.</div>';return}
+const booking={id:"CC"+Date.now().toString().slice(-8),patient,phone,doctor,date,time:selectedSlot,reason,status:"Booked"};
+list.push(booking);saveBookings(list);$("bookingForm").reset();selectedSlot="";$("chosenSlot").value="";$("slots").innerHTML='<span class="tag">Select a doctor and date first</span>';
+$("formMessage").innerHTML='<div class="notice success">Appointment confirmed! Your booking ID is <strong>'+booking.id+'</strong>. Open My appointments to view it.</div>';
+});
+function renderAppointments(){
+const list=getBookings().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+if(!list.length){$("appointmentList").innerHTML='<div class="empty">No appointments yet. Select “Book appointment” to create your first sample booking.</div>';return}
+$("appointmentList").innerHTML=list.map(b=>`<article class="appointment"><div><h3>${escapeHTML(b.patient)} · ${doctorName(b.doctor)}</h3><p>${escapeHTML(b.date)} at ${escapeHTML(b.time)} · Booking ID: ${b.id}</p><p>${escapeHTML(b.reason||"Routine consultation")} · <strong>${b.status}</strong></p></div><div class="actions">${b.status==="Booked"?`<button class="secondary" onclick="reschedule('${b.id}')">Reschedule</button><button class="danger" onclick="cancelBooking('${b.id}')">Cancel</button>`:""}</div></article>`).join("");
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function cancelBooking(id){if(!confirm("Cancel this appointment?"))return;saveBookings(getBookings().map(b=>b.id===id?{...b,status:"Cancelled"}:b));renderAppointments()}
+function reschedule(id){
+const b=getBookings().find(x=>x.id===id);if(!b)return;
+const date=prompt("Enter new date (YYYY-MM-DD):",b.date);if(!date)return;
+if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<new Date().toISOString().slice(0,10)){alert("Please enter a valid today-or-future date in YYYY-MM-DD format.");return}
+const available=times.filter(t=>!getBookings().some(x=>x.id!==id&&x.doctor===b.doctor&&x.date===date&&x.time===t&&x.status==="Booked"));
+if(!available.length){alert("No slots available on that date. Try another date.");return}
+const time=prompt("Available times: "+available.join(", ")+"\nEnter one time exactly:",available[0]);if(!time)return;
+if(!available.includes(time)){alert("That time is not available. Please try again.");return}
+saveBookings(getBookings().map(x=>x.id===id?{...x,date,time}:x));renderAppointments();alert("Appointment rescheduled successfully.")
+}
+initDoctors();
+</script>
+</body></html>
